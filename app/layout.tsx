@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import { ThemeProvider } from "next-themes"
-//import { Toaster } from "sonner"
+import { Toaster } from "sonner"
 import "@fontsource/abril-fatface"
 import "@fontsource/poppins/400.css"
 import "@fontsource/poppins/500.css"
@@ -31,7 +31,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          {/* <Toaster position="top-center" richColors closeButton /> */}
+          <Toaster position="top-center" richColors closeButton />
         </ThemeProvider>
       </body>
     </html>
