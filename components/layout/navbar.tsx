@@ -119,7 +119,11 @@ export function Navbar() {
               <Button
                 asChild
                 size="sm"
-                className="bg-gold text-[#1E1E1E] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.45)] hover:bg-[#FACC15] hover:brightness-100 dark:bg-[#F59E0B] dark:text-[#1c1410] dark:shadow-none dark:hover:bg-[#F59E0B]/90"
+                className={
+                  overHero
+                    ? "bg-gold text-[#1E1E1E] shadow-[0_8px_18px_-8px_rgba(0,0,0,0.45)] hover:bg-[#FACC15] hover:brightness-100 dark:bg-[#F59E0B] dark:text-[#1c1410] dark:shadow-none dark:hover:bg-[#F59E0B]/90"
+                    : "fill-[#c8281e]"
+                }
               >
                 <Link href="/sign-up">Sign Up</Link>
               </Button>
