@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Logo } from "./logo"
 import { ThemeToggle } from "./theme-toggle"
+import { UserMenu } from "./user-menu"
 
 const roleLink: Record<string, { href: string; label: string }> = {
   vendor: { href: "/dashboard/vendor/items", label: "My Menu Items" },
