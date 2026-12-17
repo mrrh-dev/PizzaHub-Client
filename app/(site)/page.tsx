@@ -92,7 +92,7 @@ export default async function HomePage() {
               Featured menu items
             </h2>
             <p className="mt-2 text-muted-foreground">
-              Fresh from approved restaurants, Premium kitchens first.
+              Fresh pizzas from approved restaurants, Premium kitchens first.
             </p>
           </div>
           <Button

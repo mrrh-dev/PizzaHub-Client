@@ -8,7 +8,11 @@ import { MongoClient } from "mongodb"
 const client = new MongoClient(
   process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017"
 )
-const db = client.db(process.env.MONGODB_DB ?? "pizzahub")
+
+// Connect eagerly so a failed cold start doesn't leave a permanently closed client cached.
+await client.connect()
+
+const db = client.db(process.env.MONGODB_DB ?? "pizza_hub")
 
 const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z]).{6,}$/
 const SELF_SERVICE_ROLES = ["vendor", "customer"]
@@ -20,7 +24,7 @@ const safeRole = (role: unknown) =>
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   secret: process.env.BETTER_AUTH_SECRET,
-  database: mongodbAdapter(db),
+  database: mongodbAdapter(db, { client }),
 
   emailAndPassword: { enabled: true, minPasswordLength: 6 },
 
