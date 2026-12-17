@@ -17,9 +17,12 @@ export function BrowseMenu() {
   const query = params.toString()
   const [search, setSearch] = useState(params.get("q") ?? "")
   const [locations, setLocations] = useState<string[]>([])
-  const [result, setResult] = useState<Paged<MenuItem> | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [data, setData] = useState<{
+    query: string
+    result: Paged<MenuItem> | null
+    error: string | null
+  } | null>(null)
+  const [retry, setRetry] = useState(0)
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params.toString())
@@ -43,20 +46,32 @@ export function BrowseMenu() {
       .catch(() => {})
   }, [])
 
-  async function load() {
-    setLoading(true)
-    setError(null)
-    try {
-      setResult(await publicGet<Paged<MenuItem>>(`/api/menu?${query}&limit=9`))
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load the menu")
-    } finally {
-      setLoading(false)
-    }
-  }
   useEffect(() => {
-    load() /* eslint-disable-next-line react-hooks/exhaustive-deps */
-  }, [query])
+    let cancelled = false
+    publicGet<Paged<MenuItem>>(`/api/menu?${query}&limit=12`)
+      .then((result) => {
+        if (!cancelled) setData({ query, result, error: null })
+      })
+      .catch((e) => {
+        if (!cancelled)
+          setData({
+            query,
+            result: null,
+            error: e instanceof Error ? e.message : "Could not load the menu",
+          })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [query, retry])
+
+  const loading = data?.query !== query
+  const result = data?.result ?? null
+  const error = data?.error ?? null
+  const reload = () => {
+    setData(null)
+    setRetry((n) => n + 1)
+  }
 
   const page = Number(params.get("page") ?? 1)
   const filtered = ["q", "category", "location", "minPrice", "maxPrice"].some(
@@ -150,16 +165,16 @@ export function BrowseMenu() {
 
       <div className="mt-2">
         {error ? (
-          <ErrorState message={error} onRetry={load} />
+          <ErrorState message={error} onRetry={reload} />
         ) : loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, i) => (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }, (_, i) => (
               <ItemCardSkeleton key={i} />
             ))}
           </div>
         ) : result && result.items.length ? (
           <>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {result.items.map((i) => (
                 <ItemCard key={i._id} item={i} />
               ))}

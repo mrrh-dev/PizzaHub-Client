@@ -5,6 +5,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { ShoppingBag } from "lucide-react"
 import { api, errorMessage } from "@/lib/api"
+import { notifyOrdersChanged } from "@/lib/order-events"
 import type { MenuItem } from "@/lib/types"
 import { formatPrice } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -32,6 +33,7 @@ export function OrderDialog({ item }: { item: MenuItem }) {
         },
       })
       toast.success("Order placed. The restaurant will review it shortly.")
+      notifyOrdersChanged()
       setPlaced(true)
     } catch (err) {
       toast.error(errorMessage(err))

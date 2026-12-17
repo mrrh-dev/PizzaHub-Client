@@ -3,28 +3,42 @@
 import { useCallback, useEffect, useState } from "react"
 import { api, errorMessage } from "./api"
 
-/** Fetches `path` with the user's JWT. Pass `null` to skip. Re-runs when `path` changes. */
+/** Fetches `path` with the user's JWT. Pass `null` to skip. Re-runs when `path` changes or `reload` is called. */
 export function useApi<T>(path: string | null) {
-  const [data, setData] = useState<T | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(path !== null)
+  const [state, setState] = useState<{
+    key: string | null
+    data: T | null
+    error: string | null
+  }>({ key: null, data: null, error: null })
+  const [retry, setRetry] = useState(0)
 
-  const load = useCallback(async () => {
-    if (path === null) return
-    try {
-      setData(await api<T>(path))
-      setError(null)
-    } catch (e) {
-      setError(errorMessage(e))
-    } finally {
-      setLoading(false)
-    }
-  }, [path])
+  const key = path === null ? null : `${path}|${retry}`
 
   useEffect(() => {
-    setLoading(true)
-    load()
-  }, [load])
+    if (path === null) return
+    let cancelled = false
+    const currentKey = `${path}|${retry}`
+    api<T>(path)
+      .then((data) => {
+        if (!cancelled) setState({ key: currentKey, data, error: null })
+      })
+      .catch((e) => {
+        if (!cancelled)
+          setState({ key: currentKey, data: null, error: errorMessage(e) })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [path, retry])
 
-  return { data, error, loading, reload: load }
+  const reload = useCallback(async () => {
+    setRetry((n) => n + 1)
+  }, [])
+
+  return {
+    data: state.data,
+    error: state.error,
+    loading: key !== null && state.key !== key,
+    reload,
+  }
 }

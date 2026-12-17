@@ -38,7 +38,7 @@ function Fly({
   dur = 1.3,
   children,
 }: {
-  clock: Clock
+  clock: React.RefObject<Clock>
   piece: Piece
   dur?: number
   children: React.ReactNode
@@ -47,7 +47,7 @@ function Fly({
   useFrame(() => {
     const g = ref.current
     if (!g) return
-    const p = clamp01((clock.t - piece.delay) / dur)
+    const p = clamp01((clock.current.t - piece.delay) / dur)
     const move = easeBack(p),
       turn = easeOut(p)
     g.visible = p > 0
@@ -73,7 +73,7 @@ function Shreds({
   clock,
   shreds,
 }: {
-  clock: Clock
+  clock: React.RefObject<Clock>
   shreds: { from: V3; to: V3; spin: number; delay: number }[]
 }) {
   const mesh = useRef<THREE.InstancedMesh>(null)
@@ -81,9 +81,10 @@ function Shreds({
   useFrame(() => {
     const m = mesh.current
     if (!m) return
-    const melt = clamp01((clock.t - TOTAL) / MELT)
+    const t = clock.current.t
+    const melt = clamp01((t - TOTAL) / MELT)
     shreds.forEach((s, i) => {
-      const p = clamp01((clock.t - s.delay) / 1.2)
+      const p = clamp01((t - s.delay) / 1.2)
       const e = easeBack(p)
       dummy.position.set(
         mix(s.from[0], s.to[0], e),
@@ -266,20 +267,41 @@ function usePizzaAssets() {
   return assets
 }
 
-/** Whole artisan pizza that assembles from its ingredients, then slowly turns and levitates. Used in both themes. */
+/** Rustic dark serving board for the showcase scene: no peel handle, just a thick charred wooden slab. */
+function ServingBoard({ map }: { map: THREE.Texture }) {
+  return (
+    <group>
+      <mesh castShadow receiveShadow>
+        <cylinderGeometry args={[2.95, 3.05, 0.22, 96]} />
+        <meshStandardMaterial map={map} color="#7a5238" roughness={0.86} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} castShadow receiveShadow>
+        <torusGeometry args={[2.99, 0.14, 12, 96]} />
+        <meshStandardMaterial color="#2a1810" roughness={1} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Whole artisan pizza that assembles from its ingredients, then slowly turns and levitates. */
 export function AssemblyScene({
   replay,
   animate,
+  variant = "hero",
 }: {
   replay: React.RefObject<number>
   animate: boolean
+  variant?: "hero" | "showcase"
 }) {
-  const pieces = useMemo(buildPieces, [])
+  const showcase = variant === "showcase"
+  const pieces = useMemo(() => buildPieces(), [])
   const { tex, crust, pepperoni, leaf } = usePizzaAssets()
   const clock = useRef<Clock>({ t: animate ? 0 : TOTAL + 2 })
   const lastReplay = useRef(0)
   const spin = useRef<THREE.Group>(null)
   const tilt = useRef<THREE.Group>(null)
+
+  const baseTilt = showcase ? 0.58 : 1.15
 
   useFrame((state, dt) => {
     const c = clock.current
@@ -289,47 +311,50 @@ export function AssemblyScene({
     }
     c.t += dt
     const settled = clamp01((c.t - TOTAL) / 1.2)
-    if (spin.current && animate) spin.current.rotation.y += dt * 0.22
+    if (spin.current && animate) spin.current.rotation.y += dt * (showcase ? 0.16 : 0.22)
     if (tilt.current) {
       tilt.current.rotation.x = THREE.MathUtils.lerp(
         tilt.current.rotation.x,
-        1.15 + state.pointer.y * 0.1,
+        baseTilt + state.pointer.y * (showcase ? 0.05 : 0.1),
         0.05
       )
       tilt.current.rotation.z = THREE.MathUtils.lerp(
         tilt.current.rotation.z,
-        -state.pointer.x * 0.1,
+        -state.pointer.x * (showcase ? 0.06 : 0.1),
         0.05
       )
-      tilt.current.position.y = animate
-        ? Math.sin(state.clock.elapsedTime * 1.2) * 0.12 * settled
-        : 0
+      tilt.current.position.y =
+        animate && !showcase
+          ? Math.sin(state.clock.elapsedTime * 1.2) * 0.12 * settled
+          : 0
     }
   })
 
-  const clk = clock.current
   return (
-    <group ref={tilt} rotation={[1.15, 0, 0]}>
-      <group ref={spin}>
+    <group ref={tilt} rotation={[baseTilt, 0, 0]}>
+      {showcase && <ServingBoard map={tex.wood} />}
+      <group ref={spin} position={showcase ? [0, 0.2, 0] : [0, 0, 0]}>
         {/* wooden peel */}
-        <Fly clock={clk} piece={pieces.peel} dur={1.6}>
-          <mesh position={[0, 0.04, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[2.62, 2.62, 0.1, 96]} />
-            <meshStandardMaterial map={tex.wood} roughness={0.8} />
-          </mesh>
-          <mesh
-            position={[2.3, 0.04, 2.3]}
-            rotation={[0, Math.PI / 4, 0]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[0.55, 0.09, 1.7]} />
-            <meshStandardMaterial map={tex.wood} roughness={0.8} />
-          </mesh>
-        </Fly>
+        {!showcase && (
+          <Fly clock={clock} piece={pieces.peel} dur={1.6}>
+            <mesh position={[0, 0.04, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[2.62, 2.62, 0.1, 96]} />
+              <meshStandardMaterial map={tex.wood} roughness={0.8} />
+            </mesh>
+            <mesh
+              position={[2.3, 0.04, 2.3]}
+              rotation={[0, Math.PI / 4, 0]}
+              castShadow
+              receiveShadow
+            >
+              <boxGeometry args={[0.55, 0.09, 1.7]} />
+              <meshStandardMaterial map={tex.wood} roughness={0.8} />
+            </mesh>
+          </Fly>
+        )}
 
         {/* dough with a charred, blistered cornicione */}
-        <Fly clock={clk} piece={pieces.dough}>
+        <Fly clock={clock} piece={pieces.dough}>
           <mesh geometry={crust} castShadow receiveShadow>
             <meshStandardMaterial
               map={tex.crust}
@@ -341,7 +366,7 @@ export function AssemblyScene({
         </Fly>
 
         {/* tomato sauce */}
-        <Fly clock={clk} piece={pieces.sauce}>
+        <Fly clock={clock} piece={pieces.sauce}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
             <circleGeometry args={[1.86, 96]} />
             <meshPhysicalMaterial
@@ -355,7 +380,7 @@ export function AssemblyScene({
         </Fly>
 
         {/* melted mozzarella: browned bubbles, oil sheen, gaps where the sauce shows */}
-        <Fly clock={clk} piece={pieces.cheese}>
+        <Fly clock={clock} piece={pieces.cheese}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
             <circleGeometry args={[1.9, 128]} />
             <meshPhysicalMaterial
@@ -372,10 +397,10 @@ export function AssemblyScene({
             />
           </mesh>
         </Fly>
-        <Shreds clock={clk} shreds={pieces.shreds} />
+        <Shreds clock={clock} shreds={pieces.shreds} />
 
         {pieces.pepperoni.map((p, i) => (
-          <Fly key={`p${i}`} clock={clk} piece={p} dur={1.1}>
+          <Fly key={`p${i}`} clock={clock} piece={p} dur={1.1}>
             <mesh geometry={pepperoni} castShadow receiveShadow>
               <meshPhysicalMaterial
                 map={tex.pepperoni[p.variant]}
@@ -390,7 +415,7 @@ export function AssemblyScene({
         ))}
 
         {pieces.olives.map((p, i) => (
-          <Fly key={`o${i}`} clock={clk} piece={p} dur={1}>
+          <Fly key={`o${i}`} clock={clock} piece={p} dur={1}>
             <mesh scale={[1, 1, 0.8]} castShadow>
               <torusGeometry args={[0.1, 0.045, 12, 24]} />
               <meshPhysicalMaterial
@@ -404,7 +429,7 @@ export function AssemblyScene({
         ))}
 
         {pieces.basil.map((p, i) => (
-          <Fly key={`b${i}`} clock={clk} piece={p} dur={1.1}>
+          <Fly key={`b${i}`} clock={clock} piece={p} dur={1.1}>
             <mesh geometry={leaf} castShadow receiveShadow>
               <meshPhysicalMaterial
                 map={tex.leaf}

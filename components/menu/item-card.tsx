@@ -10,8 +10,8 @@ export function ItemCard({ item }: { item: MenuItem }) {
   const vendorName =
     item.vendor?.businessName || item.vendor?.name || "Restaurant"
   return (
-    <article className="hot-card group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-lg">
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+    <article className="hot-card group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md">
+      <div className="relative aspect-[16/10] overflow-hidden bg-muted">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={item.images[0]}
@@ -22,39 +22,45 @@ export function ItemCard({ item }: { item: MenuItem }) {
         {item.vendor?.isPremium && (
           <Badge
             tone="primary"
-            className="absolute top-3 left-3 bg-background/90 backdrop-blur"
+            className="absolute top-2 left-2 bg-background/90 px-2 py-0.5 text-[10px] backdrop-blur"
           >
             <Sparkles className="size-3" />
             Premium
           </Badge>
         )}
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-1 font-display text-xl">{item.itemName}</h3>
-          <p className="hot-accent shrink-0 text-lg font-semibold text-primary">
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="line-clamp-1 font-display text-lg leading-snug">
+            {item.itemName}
+          </h3>
+          <p className="hot-accent shrink-0 text-base font-semibold text-primary">
             {formatPrice(item.price)}
           </p>
         </div>
-        <p className="hot-muted mt-1 line-clamp-1 text-xs text-muted-foreground">
+        <p className="hot-muted mt-0.5 line-clamp-1 text-[11px] text-muted-foreground">
           {item.category}
         </p>
-        <p className="hot-muted mt-3 flex items-center gap-1.5 text-sm text-muted-foreground">
-          <MapPin className="size-4 shrink-0" />
-          <span className="line-clamp-1">{item.location}</span>
-        </p>
-        <div className="mt-3 flex items-center gap-2 text-sm">
-          <Avatar
-            name={vendorName}
-            image={item.vendor?.image}
-            className="size-6 text-xs"
-          />
-          <span className="line-clamp-1">{vendorName}</span>
+        <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span className="hot-muted flex min-w-0 items-center gap-1">
+            <MapPin className="size-3.5 shrink-0" />
+            <span className="line-clamp-1">{item.location}</span>
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5">
+            <Avatar
+              name={vendorName}
+              image={item.vendor?.image}
+              className="size-5 text-[10px]"
+            />
+            <span className="item-card-vendor line-clamp-1 max-w-24 transition-colors">
+              {vendorName}
+            </span>
+          </span>
         </div>
         <Button
           asChild
           variant="gold"
-          className="mt-5 dark:border dark:border-foreground/25 dark:bg-transparent dark:text-foreground dark:hover:bg-foreground/5"
+          className="item-card-cta mt-3 h-8 rounded-lg text-xs bg-[#c8281e] text-white hover:bg-[#c8281e]/90 dark:border dark:border-foreground/25 dark:bg-transparent dark:text-foreground dark:hover:bg-foreground/5"
         >
           <Link href={`/menu/${item._id}`}>View Details</Link>
         </Button>
@@ -65,13 +71,13 @@ export function ItemCard({ item }: { item: MenuItem }) {
 
 export function ItemCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="aspect-[4/3] animate-pulse bg-muted" />
-      <div className="space-y-3 p-5">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="aspect-[16/10] animate-pulse bg-muted" />
+      <div className="space-y-2.5 p-3.5 sm:p-4">
         <div className="h-5 w-3/4 animate-pulse rounded bg-muted" />
-        <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+        <div className="h-3.5 w-1/3 animate-pulse rounded bg-muted" />
         <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
-        <div className="h-11 animate-pulse rounded-full bg-muted" />
+        <div className="mt-3 h-8 animate-pulse rounded-lg bg-muted" />
       </div>
     </div>
   )

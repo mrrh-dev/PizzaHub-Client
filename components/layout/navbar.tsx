@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Logo } from "./logo"
+import { OrderBadge } from "./order-badge"
 import { ThemeToggle } from "./theme-toggle"
 import { UserMenu } from "./user-menu"
 
@@ -99,10 +100,11 @@ export function Navbar() {
                 : undefined
             }
           />
+          {user?.role === "customer" && <OrderBadge overHero={overHero} />}
           {isPending ? (
             <div className="size-9 animate-pulse rounded-full bg-muted" />
           ) : user ? (
-            <UserMenu user={user} />
+            <UserMenu user={user} overHero={overHero} />
           ) : (
             <div className="hidden items-center gap-2 sm:flex">
               <Button

@@ -109,7 +109,14 @@ export function DashboardShell({
   children,
 }: {
   role: string
-  user: { name: string; email: string; image?: string | null; role: string }
+  user: {
+    name: string
+    email: string
+    image?: string | null
+    role: string
+    subscriptionPlan?: string | null
+    subscriptionExpiresAt?: string | Date | null
+  }
   children: React.ReactNode
 }) {
   const pathname = usePathname()

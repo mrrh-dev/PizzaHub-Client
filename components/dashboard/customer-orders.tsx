@@ -5,6 +5,7 @@ import Link from "next/link"
 import { Eye } from "lucide-react"
 import { toast } from "sonner"
 import { api, errorMessage } from "@/lib/api"
+import { notifyOrdersChanged } from "@/lib/order-events"
 import { useApi } from "@/lib/use-api"
 import type { Order } from "@/lib/types"
 import { formatDate } from "@/lib/utils"
@@ -27,6 +28,7 @@ export function CustomerOrders() {
     try {
       await api(`/api/orders/${cancelling._id}/cancel`, { method: "PATCH" })
       toast.success("Order cancelled")
+      notifyOrdersChanged()
       setCancelling(null)
     } catch (e) {
       toast.error(errorMessage(e))

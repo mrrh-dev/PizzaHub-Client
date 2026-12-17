@@ -9,6 +9,12 @@ export const getSession = cache(async () =>
   auth.api.getSession({ headers: await headers() })
 )
 
+const ROLES: Role[] = ["vendor", "customer", "admin"]
+
+/** Older accounts may not have a role persisted yet, so fall back to the public sign-up default. */
+export const normalizeRole = (role: unknown): Role =>
+  ROLES.includes(role as Role) ? (role as Role) : "customer"
+
 /** Returns the signed-in user or redirects to Sign In (keeping the page to come back to). */
 export async function requireUser(returnTo?: string) {
   const session = await getSession()
@@ -16,10 +22,11 @@ export async function requireUser(returnTo?: string) {
     redirect(
       `/sign-in${returnTo ? `?redirect=${encodeURIComponent(returnTo)}` : ""}`
     )
-  return session.user
+  return { ...session.user, role: normalizeRole(session.user.role) }
 }
 
-export const dashboardPath = (role: string) => `/dashboard/${role}`
+export const dashboardPath = (role: string) =>
+  `/dashboard/${role || "customer"}`
 
 /** Only the given role may continue. Anyone else is sent to their own dashboard. */
 export async function requireRole(role: Role) {

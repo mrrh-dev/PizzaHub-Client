@@ -163,7 +163,8 @@ export function VendorItems() {
           >
             <div className="grid grid-cols-3 gap-2">
               {mode.item.images.map((s) => (
-                /* eslint-disable-next-line @next/next/no-img-element */ <img
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
                   key={s}
                   src={s}
                   alt=""

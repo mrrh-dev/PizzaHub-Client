@@ -35,11 +35,11 @@ const social = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-border bg-white dark:bg-card/60">
+    <footer className="mt-24 border-t border-[#f8efe4]/10 bg-[#221914] text-[#f8efe4] dark:border-border dark:bg-card/60 dark:text-foreground">
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#f8efe4]/70 dark:text-muted-foreground">
             Local pizza shops, one place to order. Browse menus, choose a
             delivery date and track every order.
           </p>
@@ -61,8 +61,10 @@ export function Footer() {
           ]}
         />
         <div>
-          <h3 className="font-display text-lg">Contact</h3>
-          <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+          <h3 className="font-display text-lg text-[#fff8ef] dark:text-foreground">
+            Contact
+          </h3>
+          <ul className="mt-4 space-y-3 text-sm text-[#f8efe4]/70 dark:text-muted-foreground">
             <li className="flex items-center gap-2">
               <Mail className="size-4 text-primary" />
               hello@pizzahub.dev
@@ -84,7 +86,7 @@ export function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label={s.label}
-                className="grid size-9 place-items-center rounded-full bg-primary text-white shadow-sm transition-colors hover:bg-gold hover:text-[#1E1E1E] dark:border dark:border-border dark:bg-transparent dark:text-foreground dark:shadow-none dark:hover:border-primary dark:hover:bg-transparent dark:hover:text-primary"
+                className="grid size-9 place-items-center rounded-full border border-[#f8efe4]/25 bg-transparent text-[#f8efe4]/80 shadow-none transition-colors hover:border-[#f8efe4]/60 hover:text-white dark:border-border dark:bg-transparent dark:text-foreground dark:shadow-none dark:hover:border-primary dark:hover:bg-transparent dark:hover:text-primary"
               >
                 {s.icon}
               </a>
@@ -92,7 +94,7 @@ export function Footer() {
           </div>
         </div>
       </div>
-      <div className="border-t border-border py-5 text-center text-xs text-muted-foreground">
+      <div className="border-t border-[#f8efe4]/10 py-5 text-center text-xs text-[#f8efe4]/55 dark:border-border dark:text-muted-foreground">
         © {new Date().getFullYear()} PizzaHub. All rights reserved.
       </div>
     </footer>
@@ -108,11 +110,16 @@ function FooterColumn({
 }) {
   return (
     <div>
-      <h3 className="font-display text-lg">{title}</h3>
-      <ul className="mt-4 space-y-3 text-sm text-muted-foreground">
+      <h3 className="font-display text-lg text-[#fff8ef] dark:text-foreground">
+        {title}
+      </h3>
+      <ul className="mt-4 space-y-3 text-sm text-[#f8efe4]/70 dark:text-muted-foreground">
         {links.map(([label, href]) => (
           <li key={label}>
-            <Link href={href} className="hover:text-primary">
+            <Link
+              href={href}
+              className="transition-colors hover:text-white dark:hover:text-primary"
+            >
               {label}
             </Link>
           </li>

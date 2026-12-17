@@ -46,6 +46,7 @@ async function send(
         ...(body !== undefined && { "Content-Type": "application/json" }),
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(15_000),
     })
   } catch {
     throw new ApiError(

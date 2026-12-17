@@ -2,14 +2,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Light: crisp white + warm gray canvas, crimson and golden yellow. Dark: roasted brown and amber. */
+/* Light: warm rose-white canvas, white cards, crimson and golden yellow. Dark: roasted brown and amber. */
 :root {
-  --background: #f8f9fa;
+  --background: #fdf1ef;
   --foreground: #1e1e1e;
   --card: #ffffff;
-  --muted: #f1efed;
+  --muted: #f7e2dd;
   --muted-foreground: #6b6663;
-  --border: #ebe8e5;
+  --border: #efd6d0;
   --primary: #c8281e;
   --primary-foreground: #ffffff;
   --accent: #c8281e;
@@ -131,6 +131,14 @@
 :root:not(.dark) .hot-card:is(:hover, :focus-within) .hot-accent {
   color: var(--gold);
 }
+:root:not(.dark) .hot-card:is(:hover, :focus-within) .item-card-vendor {
+  color: #ffffff;
+}
 :root:not(.dark) .hot-card:is(:hover, :focus-within) .hot-icon {
   background-color: rgba(255, 255, 255, 0.18);
+}
+:root:not(.dark) .hot-card:is(:hover, :focus-within) .item-card-cta {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--primary);
 }

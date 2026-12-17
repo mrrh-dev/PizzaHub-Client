@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Check, Eye, X } from "lucide-react"
 import { toast } from "sonner"
 import { api, errorMessage } from "@/lib/api"
+import { notifyOrdersChanged } from "@/lib/order-events"
 import { useApi } from "@/lib/use-api"
 import type { Order } from "@/lib/types"
 import { formatDate } from "@/lib/utils"
@@ -27,6 +28,7 @@ export function VendorOrders() {
         body: { status },
       })
       toast.success(status === "accepted" ? "Order accepted" : "Order rejected")
+      notifyOrdersChanged()
       await reload()
     } catch (e) {
       toast.error(errorMessage(e))

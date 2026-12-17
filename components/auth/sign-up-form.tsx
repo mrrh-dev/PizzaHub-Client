@@ -31,8 +31,11 @@ const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z]).{6,}$/
 
 export function SignUpForm() {
   const router = useRouter()
-  const redirect = safeRedirect(useSearchParams().get("redirect"))
-  const [role, setRole] = useState<SignUpRole>("customer")
+  const params = useSearchParams()
+  const redirect = safeRedirect(params.get("redirect"))
+  const [role, setRole] = useState<SignUpRole>(
+    params.get("role") === "vendor" ? "vendor" : "customer"
+  )
   const [loading, setLoading] = useState(false)
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {

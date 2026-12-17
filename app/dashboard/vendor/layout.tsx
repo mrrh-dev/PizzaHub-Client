@@ -15,6 +15,8 @@ export default async function VendorLayout({
         email: user.email,
         image: user.image,
         role: user.role,
+        subscriptionPlan: user.subscriptionPlan,
+        subscriptionExpiresAt: user.subscriptionExpiresAt,
       }}
     >
       {children}

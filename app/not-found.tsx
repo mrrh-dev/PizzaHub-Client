@@ -1,5 +1,3 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
 import { Navbar } from "@/components/layout/navbar"
 
 export default function NotFound() {
@@ -13,14 +11,6 @@ export default function NotFound() {
           <p className="mt-3 text-muted-foreground">
             The link may be broken, or the page has moved.
           </p>
-          <div className="mt-7 flex justify-center gap-3">
-            {/* <Button asChild>
-              <Link href="/">Go home</Link>
-            </Button> */}
-            {/*  <Button asChild variant="outline"> 
-              <Link href="/menu">Browse menu</Link>
-            </Button> */}
-          </div>
         </div>
       </main>
     </>
